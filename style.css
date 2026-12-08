@@ -7,45 +7,310 @@
 
 body {
   font-family: "Open Sans", sans-serif;
-  background-color: #111;
+  background: #05060f radial-gradient(ellipse at 50% 45%, #15143a 0%, #090a1c 55%, #04040b 100%) no-repeat fixed;
   color: #fff;
   min-height: 100vh;
   display: flex;
   justify-content: center;
   align-items: center;
   flex-direction: column;
+  touch-action: manipulation;
+}
+
+/* Ocupa o espaço do jogo já escalado; o script ajusta --scale para caber em telas menores que 960px. */
+.stage {
+  --scale: 1;
+  width: calc(960px * var(--scale));
+  height: calc(340px * var(--scale));
 }
 
 .game {
   position: relative;
   width: 960px;
   height: 340px;
+  margin: 0;
+  transform: scale(var(--scale));
+  transform-origin: top left;
   overflow: hidden;
-  background: #000 url('stars.png') repeat top center;
-  box-shadow: 0 0 1em #fff1;
+  background: #060a1e;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.07), 0 18px 60px rgba(0, 0, 0, 0.65), 0 0 90px rgba(226, 87, 47, 0.12);
   touch-action: none;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
 }
 
-.score {
+/* Céu em camadas, de trás para frente: gradiente, estrelas, Marte, cidade distante com tripés, cidade próxima e névoa.
+   As estrelas, as silhuetas e os tripés são gerados em script.js (createSky). */
+.sky {
   position: absolute;
-  top: 0.5em;
-  left: 0.5em;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 20px;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 75% 60% at 50% 100%, rgba(255, 150, 70, 0.5), rgba(255, 150, 70, 0) 70%),
+    linear-gradient(#060a1e 0%, #111236 26%, #2f1848 50%, #6a2046 70%, #ae3a33 87%, #e5722f 100%);
+}
+
+.stars {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  border-radius: 50%;
+  animation: twinkle 4s ease-in-out infinite alternate;
+}
+.stars:nth-child(2) {
+  animation-duration: 5.3s;
+  animation-delay: -2s;
+}
+.stars:nth-child(3) {
+  animation-duration: 6.7s;
+  animation-delay: -4s;
+}
+@keyframes twinkle {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.35;
+  }
+}
+
+.mars {
+  position: absolute;
+  top: 46px;
+  left: 71%;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #ffb089, #e2572f 45%, #8f2414 100%);
+  box-shadow: 0 0 14px 2px rgba(226, 87, 47, 0.45);
+}
+
+.skyline {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  background-repeat: repeat-x;
+  background-position: left bottom;
+  will-change: transform;
+}
+.skyline.far {
+  height: 200px;
+}
+.skyline.near {
+  height: 120px;
+}
+
+.tripod {
+  position: absolute;
+  bottom: 0;
+  width: 80px;
+  height: 200px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 200'%3E%3Cg fill='none' stroke='%23150a1e' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath stroke-width='3.2' d='M27 46 13 118 5 199M40 50 45 124 40 199M53 46 67 116 75 199'/%3E%3Cpath stroke-width='1.4' d='M31 50Q24 70 30 88M49 50Q58 72 51 94M40 52Q37 66 41 78'/%3E%3C/g%3E%3Cg fill='%23150a1e'%3E%3Cpath d='M12 38Q40 0 68 38Q68 50 40 53Q12 50 12 38Z'/%3E%3Ccircle cx='13' cy='118' r='3'/%3E%3Ccircle cx='45' cy='124' r='3'/%3E%3Ccircle cx='67' cy='116' r='3'/%3E%3C/g%3E%3C/svg%3E") no-repeat center / contain;
+  transform-origin: 50% 100%;
+  animation: tripod-sway 5s ease-in-out infinite alternate;
+}
+.tripod.small {
+  width: 54px;
+  height: 135px;
+  animation-duration: 6.5s;
+  animation-delay: -3s;
+}
+/* O "olho" do tripé, na mesma cor do laser que destrói os prédios. */
+.tripod::after {
+  content: "";
+  position: absolute;
+  top: 16%;
+  left: calc(50% - 3px);
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #b4dcff;
+  box-shadow: 0 0 5px 2px #2f8bff, 0 0 16px 7px rgba(5, 84, 205, 0.55);
+  animation: tripod-eye 2.6s ease-in-out infinite;
+}
+.tripod.small::after {
+  left: calc(50% - 2px);
+  width: 4px;
+  height: 4px;
+  animation-delay: -1.2s;
+}
+@keyframes tripod-sway {
+  from {
+    transform: rotate(-1.4deg);
+  }
+  to {
+    transform: rotate(1.4deg);
+  }
+}
+@keyframes tripod-eye {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.haze {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 120px;
+  background: linear-gradient(to top, rgba(236, 120, 60, 0.5), rgba(236, 120, 60, 0.16) 45%, rgba(236, 120, 60, 0));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stars, .tripod, .tripod::after, .msg .prompt {
+    animation: none;
+  }
+}
+
+/* Placar: rótulo pequeno em cima, número grande embaixo. Fica acima dos destroços dos prédios (z-index 100). */
+.hud {
+  position: absolute;
+  top: 12px;
+  z-index: 200;
+  line-height: 1.1;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+}
+.hud .label {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+.hud .value {
+  display: block;
+  font-size: 24px;
+}
+.score {
+  left: 16px;
+}
+.score .value {
+  transform-origin: left center;
+}
+.best {
+  right: 16px;
+  text-align: right;
 }
 
 .msg {
   position: absolute;
-  top: 2em;
   left: 50%;
-  font-size: 1.2em;
-  transform: translateX(-50%);
+  z-index: 300;
   text-align: center;
-  transition: opacity 0.25s;
+  white-space: nowrap;
 }
 .msg.off {
-  opacity: 0;
+  display: none;
+}
+.msg .prompt {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Tela inicial. */
+.msg.start {
+  top: 74px;
+  transform: translateX(-50%);
+}
+.msg.start h1 {
+  font-size: 40px;
+  line-height: 1.1;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-shadow: 0 0 22px rgba(255, 122, 61, 0.65), 0 2px 0 rgba(0, 0, 0, 0.4);
+}
+.msg.start .prompt {
+  margin-top: 10px;
+  animation: prompt-pulse 1.6s ease-in-out infinite alternate;
+}
+@keyframes prompt-pulse {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0.4;
+  }
+}
+
+/* Painel de fim de jogo. */
+.msg.game-over {
+  top: 150px;
+  padding: 18px 30px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  border-radius: 14px;
+  background: rgba(9, 8, 24, 0.74);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -50%);
+  animation: panel-in 0.25s ease-out;
+}
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(0.96);
+  }
+}
+.msg.game-over h2 {
+  font-size: 30px;
+  line-height: 1.15;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.msg.game-over .result {
+  margin-top: 4px;
+  font-size: 14px;
+  opacity: 0.9;
+}
+.msg.game-over .new-best {
+  color: #ffb25e;
+}
+/* Único lugar que reinicia o jogo depois do game over. */
+.msg.game-over .restart {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 10px 26px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(#ff8a4a, #e2472f);
+  box-shadow: 0 4px 16px rgba(226, 71, 47, 0.5);
+  color: #fff;
+  font: inherit;
+  font-size: 14px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: transform 0.12s, filter 0.12s;
+}
+.msg.game-over .restart:hover {
+  filter: brightness(1.12);
+}
+.msg.game-over .restart:active {
+  transform: scale(0.96);
+}
+.msg.game-over .restart:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+.msg.game-over .hint {
+  margin-top: 8px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  opacity: 0.6;
 }
 
 .player {
@@ -59,131 +324,163 @@ body {
   touch-action: none;
 }
 .player.idle {
-  background-image: url("https://assets.codepen.io/1948355/player-idle.gif");
+  background-image: url("player-idle.gif");
 }
 .player.run {
-  background-image: url("https://assets.codepen.io/1948355/player-run.gif");
+  background-image: url("player-run.gif");
 }
 .player.jump {
-  background-image: url("https://assets.codepen.io/1948355/player-jump.gif");
+  background-image: url("player-jump.gif");
 }
 .player.jump-high {
-  background-image: url("https://assets.codepen.io/1948355/player-jump.gif");
+  background-image: url("player-jump.gif");
   filter: brightness(1.3) hue-rotate(45deg);
 }
 .player.dead {
-  background-image: url("https://assets.codepen.io/1948355/player-dead.gif");
+  background-image: url("player-dead.gif");
 }
 
+/* Prédios: a fachada é pixel art desenhada em script.js (paintBuilding) e chega aqui por --building-image.
+   Inteiro, o prédio mostra a imagem de uma vez; ao ser destruído, quem aparece são os 12 pedaços (4 x 3). */
 .building {
   position: absolute;
   bottom: 20px;
   left: var(--building-x, 960px);
-  border: solid #0007;
-  border-width: 0 1px;
+  background: var(--building-image) 0 0 / 100% 100% no-repeat;
   touch-action: none;
+}
+.building.destroy {
+  background: none;
 }
 .building_fragment {
   position: absolute;
   width: 25%;
-  height: 33.334%;
-  background-image: url("https://i.ibb.co/KmTKwkW/buildings.png");
-  background-size: 1600% 300%;
-  
+  height: 33.3334%;
+  background-image: var(--building-image);
+  background-size: 400% 300%;
 }
 .building_fragment:nth-child(4n+1) {
   left: 0%;
-  background-position-x: calc(var(--buildingImageX, 0%) + 0%);
+  background-position-x: 0%;
 }
 .building_fragment:nth-child(4n+2) {
   left: 25%;
-  background-position-x: calc(var(--buildingImageX, 0%) + 6.25%);
+  background-position-x: 33.3333%;
 }
 .building_fragment:nth-child(4n+3) {
   left: 50%;
-  background-position-x: calc(var(--buildingImageX, 0%) + 12.5%);
+  background-position-x: 66.6667%;
 }
 .building_fragment:nth-child(4n+4) {
   left: 75%;
-  background-position-x: calc(var(--buildingImageX, 0%) + 18.75%);
+  background-position-x: 100%;
 }
 .building_fragment:nth-child(n+1):nth-child(-n+4) {
   top: 0%;
   background-position-y: 0%;
 }
 .building_fragment:nth-child(n+5):nth-child(-n+8) {
-  top: 33.334%;
+  top: 33.3333%;
   background-position-y: 50%;
 }
 .building_fragment:nth-child(n+9):nth-child(-n+12) {
-  top: 66.668%;
+  top: 66.6667%;
   background-position-y: 100%;
 }
+/* Destruição: os pedaços acendem com o calor do raio e voam para longe. */
 .building.destroy .building_fragment {
   z-index: 100;
-  animation: destroy 1s ease-out forwards;
+  animation: destroy 1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
 }
 @keyframes destroy {
+  from {
+    filter: brightness(2.6) saturate(0.5);
+  }
+  30% {
+    filter: none;
+  }
   to {
     transform: translateX(var(--tx)) translateY(var(--ty)) rotateX(var(--rx)) rotateY(var(--ry)) rotateZ(var(--rz));
     opacity: 0;
   }
 }
 
+/* Raio: vem de fora da tela pela esquerda, com núcleo quase branco e halo azul. */
 .building.destroy::before {
   content: "";
   position: absolute;
-  top: calc(50% - 5px);
-  right: 90%;
-  width: 320px;
-  height: 10px;
-  border-radius: 5px;
-  background-image: linear-gradient(#02204D, #0554cd, #02204D);
-  box-shadow: 5px 5px 5px #0459D9;
-  animation: laserOff 0.5s ease-out forwards;
+  top: calc(50% - 3px);
+  right: 88%;
+  z-index: 101;
+  width: 360px;
+  height: 6px;
+  border-radius: 3px;
+  background-image: linear-gradient(90deg, rgba(47, 139, 255, 0) 0%, #2f8bff 30%, #e6f4ff 100%);
+  box-shadow: 0 0 8px 2px #2f8bff, 0 0 26px 7px rgba(5, 84, 205, 0.7);
+  transform-origin: right center;
+  animation: laser 0.45s ease-out forwards;
 }
-@keyframes laserOff {
+@keyframes laser {
+  from {
+    transform: scaleY(1.9);
+  }
   to {
+    transform: scaleY(0.2);
     opacity: 0;
   }
 }
 
+/* Clarão no ponto em que o raio atinge o prédio. */
+.building.destroy::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 60px);
+  left: -48px;
+  z-index: 102;
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0%, rgba(150, 205, 255, 0.85) 22%, rgba(47, 139, 255, 0.35) 48%, rgba(47, 139, 255, 0) 70%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: impact 0.4s ease-out forwards;
+}
+@keyframes impact {
+  from {
+    transform: scale(0.3);
+  }
+  to {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* Rua à noite: calçada iluminada pelo fogo no horizonte, asfalto escuro e faixa tracejada.
+   Só a faixa se move (--road-x, ajustado em script.js); o período do tracejado é ROAD_DASH. */
 .road {
   position: absolute;
+  left: 0;
   bottom: 0;
-  width: calc(100% + 10px);
+  width: 100%;
   height: 25px;
-  background-image: linear-gradient(#555, #333);
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 55% 150% at 50% 0%, rgba(255, 150, 80, 0.24), rgba(255, 150, 80, 0) 70%),
+    linear-gradient(
+      rgba(255, 176, 110, 0.85) 0, rgba(255, 176, 110, 0.85) 1px,
+      #5a4350 1px, #3c2c3c 5px,
+      #0c0812 5px, #0c0812 6px,
+      #251c2e 6px, #130e1a 100%
+    );
 }
 .road::after {
   content: "";
   position: absolute;
-  top: calc(50% - 1px);
+  top: 14px;
   left: 0;
-  width: 100%;
+  width: calc(100% + 48px);
   height: 2px;
-  background-image: repeating-linear-gradient(90deg, #aaa 0px 5px, #aaa0 5px 10px);
-}
-
-.stars, .twinkling, .clouds {
-	position:absolute;
-	display:block;
-	top:0; bottom:0;
-	left:0; right:0;
-	width:100%; height:100%;
-}
-
-.stars {
-	z-index: 0;
-	background: url('https://image.ibb.co/mjnygo/stars.png') repeat top center;
-}
-
-@keyframes move-twink-back {
-	from {background-position:0 0;}
-	to {background-position:-10000px 5000px;}
-}
-
-@keyframes move-clouds-back {
-	from {background-position:0 0;}
-	to {background-position:10000px 0;}
+  background-image: repeating-linear-gradient(90deg, rgba(242, 201, 138, 0.8) 0, rgba(242, 201, 138, 0.8) 22px, rgba(242, 201, 138, 0) 22px, rgba(242, 201, 138, 0) 48px);
+  transform: translateX(var(--road-x, 0px));
+  will-change: transform;
 }

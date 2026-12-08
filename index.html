@@ -2,6 +2,8 @@
 <html lang="en" >
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060a1e">
   <title>War of the Worlds</title>
   <link rel="stylesheet" href="./style.css">
   <link rel="icon" href="favicon.ico" type="image/x-icon">
@@ -9,14 +11,27 @@
 </head>
 <body>
 
-<div class="game">
-  <div class='stars'></div>
-  <div class='clouds'></div>
-  <div class="player idle"></div>
-  <div class="buildings"></div>
-  <div class="road"></div>
-  <div class="score">Score: 0</div>
-  <div class="msg">Tap to Start...</div>
+<div class="stage">
+  <div class="game">
+    <div class="sky">
+      <div class="stars"></div>
+      <div class="stars"></div>
+      <div class="stars"></div>
+      <div class="mars"></div>
+      <div class="skyline far"></div>
+      <div class="skyline near"></div>
+      <div class="haze"></div>
+    </div>
+    <div class="player idle"></div>
+    <div class="buildings"></div>
+    <div class="road"></div>
+    <div class="hud score"><span class="label">Score</span><span class="value">0</span></div>
+    <div class="hud best"><span class="label">Best</span><span class="value">0</span></div>
+    <div class="msg start">
+      <h1>War of the Worlds</h1>
+      <p class="prompt">Tap to start</p>
+    </div>
+  </div>
 </div>
 
   <script  src="./script.js"></script>
